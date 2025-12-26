@@ -1,4 +1,6 @@
 from fastapi import FastAPI
+from pydantic import BaseModel
+from typing_extensions import Annotated
 
 app = FastAPI()
 
@@ -21,3 +23,23 @@ async def root():
 @app.get("/hello/{name}")
 async def say_hello(name: str):
     return {"message": f"Hello {name}"}
+
+from pydantic import Field
+
+class LoginIn(BaseModel):
+    # Field 的第一个参数： ... 代表该参数不能被省略
+    email: Annotated[str,Field(...,description="邮箱")]
+    password: Annotated[str,Field(...,min_length=6,max_length=20,description="密码")]
+
+@app.post("/login")
+async def login(login: LoginIn):
+    return {"email": login.email, "password": login.password}
+
+# formdata = {
+#   "email": "yjy@qq.com",
+#   "password": "111111"
+# }
+# data = LoginIn(**formdata)
+# # 解包
+# # 等价于：data = LoginIn(email=formdata['email'],password=['password'])
+
